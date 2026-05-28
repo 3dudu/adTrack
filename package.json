@@ -1,0 +1,27 @@
+{
+  "name": "adtrack",
+  "private": true,
+  "workspaces": [
+    "packages/shared",
+    "packages/ad-report-service",
+    "packages/event-report-service",
+    "packages/attribution-engine",
+    "packages/admin-backend/api",
+    "packages/admin-backend/admin-ui"
+  ],
+  "scripts": {
+    "dev": "concurrently -n ad,evt,eng,api,ui \"npm run dev -w packages/ad-report-service\" \"npm run dev -w packages/event-report-service\" \"npm run dev -w packages/attribution-engine\" \"npm run dev -w packages/admin-backend/api\" \"npm run dev -w packages/admin-backend/admin-ui\"",
+    "build": "npm run build -w packages/shared && npm run build -w packages/ad-report-service && npm run build -w packages/event-report-service && npm run build -w packages/attribution-engine && npm run build -w packages/admin-backend/api && npm run build -w packages/admin-backend/admin-ui",
+    "test": "npm run test -w packages/ad-report-service && npm run test -w packages/event-report-service && npm run test -w packages/attribution-engine && npm run test -w packages/admin-backend/api",
+    "lint": "echo 'lint placeholder'",
+    "migrate": "tsx ./node_modules/knex/bin/cli.js migrate:latest --knexfile packages/shared/src/database/knexfile.ts",
+    "migrate:make": "tsx ./node_modules/knex/bin/cli.js migrate:make --knexfile packages/shared/src/database/knexfile.ts",
+    "migrate:rollback": "tsx ./node_modules/knex/bin/cli.js migrate:rollback --knexfile packages/shared/src/database/knexfile.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.3",
+    "concurrently": "^9.1.2",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "mysql": {
+    "host": "your-mysql-host",
+    "port": 3306,
+    "database": "adtrack",
+    "user": "your-user",
+    "password": "your-password"
+  },
+  "redis": {
+    "host": "your-redis-host",
+    "port": 6379
+  },
+  "admin": {
+    "username": "admin",
+    "password": "your-admin-password",
+    "jwtSecret": "your-jwt-secret"
+  },
+  "ipFilter": {
+    "blacklist": ["1.2.3.4"],
+    "whitelist": []
+  }
+}

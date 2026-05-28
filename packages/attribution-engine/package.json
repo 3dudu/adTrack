@@ -1,0 +1,21 @@
+{
+  "name": "@adtrack/attribution-engine",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@adtrack/shared": "*",
+    "mysql2": "^3.22.4",
+    "ioredis": "^5.11.0",
+    "bullmq": "^5.77.6"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "tsx": "^4.19.4",
+    "vitest": "^4.1.7"
+  }
+}

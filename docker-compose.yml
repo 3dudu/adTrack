@@ -1,0 +1,115 @@
+version: '3.8'
+
+services:
+  mysql:
+    build:
+      context: .
+      dockerfile: docker/mysql/Dockerfile
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: adtrack
+      MYSQL_USER: adtrack
+      MYSQL_PASSWORD: adtrack123
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    # 不映射端口到宿主机，避免与本地 Redis 冲突
+    expose:
+      - "6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  ad-report-service:
+    build:
+      context: .
+      dockerfile: packages/ad-report-service/Dockerfile
+    ports:
+      - "4001:4001"
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_DATABASE: adtrack
+      MYSQL_USER: adtrack
+      MYSQL_PASSWORD: adtrack123
+      REDIS_HOST: redis
+      AD_REPORT_PORT: 4001
+      AD_REPORT_API_KEY: ${AD_REPORT_API_KEY:-dev-ad-report-key}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  event-report-service:
+    build:
+      context: .
+      dockerfile: packages/event-report-service/Dockerfile
+    ports:
+      - "4002:4002"
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_DATABASE: adtrack
+      MYSQL_USER: adtrack
+      MYSQL_PASSWORD: adtrack123
+      REDIS_HOST: redis
+      EVENT_REPORT_PORT: 4002
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  attribution-engine:
+    build:
+      context: .
+      dockerfile: packages/attribution-engine/Dockerfile
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_DATABASE: adtrack
+      MYSQL_USER: adtrack
+      MYSQL_PASSWORD: adtrack123
+      REDIS_HOST: redis
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  admin-backend:
+    build:
+      context: .
+      dockerfile: packages/admin-backend/Dockerfile
+    ports:
+      - "4003:4003"
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_DATABASE: adtrack
+      MYSQL_USER: adtrack
+      MYSQL_PASSWORD: adtrack123
+      ADMIN_API_PORT: 4003
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  mysql_data:

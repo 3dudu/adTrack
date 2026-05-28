@@ -1,0 +1,29 @@
+{
+  "mysql": {
+    "host": "localhost",
+    "port": 3306,
+    "database": "adtrack",
+    "user": "adtrack",
+    "password": "adtrack123"
+  },
+  "redis": {
+    "host": "localhost",
+    "port": 6379
+  },
+  "admin": {
+    "username": "admin",
+    "password": "admin123",
+    "jwtSecret": "change-me-in-production"
+  },
+  "report": {
+    "adReportPort": 4001,
+    "eventReportPort": 4002,
+    "adReportApiKey": "dev-ad-report-key",
+    "eventReportApiKey": "dev-event-report-key"
+  },
+  "adminApiPort": 4003,
+  "ipFilter": {
+    "blacklist": [],
+    "whitelist": []
+  }
+}
